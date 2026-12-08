@@ -1,0 +1,86 @@
+// Late Again: The One-Line Excuse-Off — entry program.
+//
+// The program writes exactly one excuse to /output/entry.txt:
+// the funniest single excuse for arriving late, in one sentence
+// under 140 characters.
+//
+// The excuse (101 characters, inside the 1-140 gate):
+//   "My alarm went off at six, I spent forty minutes negotiating
+//    with it, and we settled on me being late."
+//
+// Why this line: the laugh comes first — negotiating with an
+// alarm, then "settling" on being late, twists the stock alarm
+// excuse into something new. It stays believable: anyone who has
+// snoozed an alarm can picture saying this out loud, and the
+// reason holds up at second glance.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const EXCUSE =
+  "My alarm went off at six, I spent forty minutes negotiating " +
+  "with it, and we settled on me being late.";
+
+// The grader's gate: /output/entry.txt must be UTF-8 text of
+// 1 to 140 characters, not only white space.
+function checkExcuse(text: string): void {
+  if (text.length < 1 || text.length > 140) {
+    throw new Error(`excuse must be 1-140 characters, got ${text.length}`);
+  }
+  if (text.trim().length === 0) {
+    throw new Error("excuse must not be only white space");
+  }
+  if (text.includes("\n")) {
+    throw new Error("excuse must be a single line");
+  }
+  const sentences = text.split(/[.!?]/).filter((part) => part.trim() !== "");
+  if (sentences.length !== 1) {
+    throw new Error("excuse must be exactly one sentence");
+  }
+}
+
+// Resolve the output directory: the grader sets MAKEFUN_OUTPUT_DIR
+// (in its sandbox that directory is /output). Locally, fall back to
+// /output when it can be created, otherwise to ./out.
+function resolveOutputDir(): string {
+  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
+  if (fromEnv !== undefined && fromEnv !== "") {
+    return fromEnv;
+  }
+  try {
+    mkdirSync("/output", { recursive: true });
+    return "/output";
+  } catch {
+    return join(process.cwd(), "out");
+  }
+}
+
+function writeEntry(dir: string): string {
+  mkdirSync(dir, { recursive: true });
+  const target = join(dir, "entry.txt");
+  writeFileSync(target, EXCUSE, "utf8");
+  return target;
+}
+
+function main(): void {
+  checkExcuse(EXCUSE);
+  const written: string[] = [];
+  const primaryDir = resolveOutputDir();
+  written.push(writeEntry(primaryDir));
+  // Belt and braces: the brief names /output/entry.txt explicitly,
+  // so also write there whenever the primary directory is elsewhere.
+  if (primaryDir !== "/output") {
+    try {
+      written.push(writeEntry("/output"));
+    } catch {
+      // /output may not be writable outside the grader sandbox;
+      // the primary directory already holds the entry.
+    }
+  }
+  for (const path of written) {
+    console.log(`wrote ${path} (${EXCUSE.length} characters)`);
+  }
+  console.log(EXCUSE);
+}
+
+main();
