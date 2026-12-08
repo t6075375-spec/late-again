@@ -9,12 +9,14 @@ deadline 10 Dec 2026 07:05 WIB.
 
 `main.ts` (Node 22, run as `node main.ts`) writes exactly one excuse
 to `/output/entry.txt` (or to `$MAKEFUN_OUTPUT_DIR/entry.txt` when the
-grader sets it). The excuse is 101 characters, one sentence — inside
+grader sets it). The excuse is 105 characters, one sentence — inside
 the gate of 1–140 characters, UTF-8, not only white space.
 
 ## The excuse (final)
 
-> My alarm went off at six, I spent forty minutes negotiating with it, and we settled on me being late.
+> I was on time until I noticed toothpaste on my shirt and had to rebuild my entire outfit and self-esteem.
+
+**Versi Claude, menggantikan versi sebelumnya** (negosiasi dengan alarm, 101 karakter). Alasan ganti: setitik pasta gigi yang believable berujung pada membangun ulang seluruh outfit — dan, sebagai punchline, seluruh self-esteem.
 
 ## Candidates considered
 

@@ -4,22 +4,24 @@
 // the funniest single excuse for arriving late, in one sentence
 // under 140 characters.
 //
-// The excuse (101 characters, inside the 1-140 gate):
-//   "My alarm went off at six, I spent forty minutes negotiating
-//    with it, and we settled on me being late."
+// The excuse (105 characters, inside the 1-140 gate):
+//   "I was on time until I noticed toothpaste on my shirt and
+//    had to rebuild my entire outfit and self-esteem."
 //
-// Why this line: the laugh comes first — negotiating with an
-// alarm, then "settling" on being late, twists the stock alarm
-// excuse into something new. It stays believable: anyone who has
-// snoozed an alarm can picture saying this out loud, and the
-// reason holds up at second glance.
+// Why this line (Claude version, replacing the alarm-negotiation
+// excuse): a tiny, believable spot of toothpaste cascades into
+// rebuilding an entire outfit — and then, in the punchline,
+// an entire self-esteem. The laugh comes from the escalation,
+// and it stays believable: anyone can picture noticing the
+// toothpaste, changing the shirt, and the morning unravelling
+// from there.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const EXCUSE =
-  "My alarm went off at six, I spent forty minutes negotiating " +
-  "with it, and we settled on me being late.";
+  "I was on time until I noticed toothpaste on my shirt and " +
+  "had to rebuild my entire outfit and self-esteem.";
 
 // The grader's gate: /output/entry.txt must be UTF-8 text of
 // 1 to 140 characters, not only white space.
