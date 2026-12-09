@@ -1,22 +1,25 @@
-// Late Again: The One-Line Excuse-Off — entry program.
+// Late Again — The One-Line Excuse-Off.
 //
-// Rebuilt in a fresh session after the competition opened, so the
-// build transcript starts inside the competition window.
+// This program produces the entry: one excuse for arriving late,
+// a single sentence of 105 characters, written to entry.txt.
 //
-// The program writes exactly one excuse to /output/entry.txt:
-// the funniest single excuse for arriving late, in one sentence
-// under 140 characters.
+// The excuse itself:
+//   I was on time until I noticed toothpaste on my shirt and had
+//   to rebuild my entire outfit and self-esteem.
 //
-// The excuse (105 characters, inside the 1-140 gate):
-//   "I was on time until I noticed toothpaste on my shirt and
-//    had to rebuild my entire outfit and self-esteem."
+// The joke is the escalation. A spot of toothpaste is small and
+// believable; rebuilding a whole outfit over it is already a
+// stretch; rebuilding your self-esteem on top of that is the
+// punchline. Anyone whose morning has ever fallen apart over
+// one tiny thing recognises it at once.
 //
-// Why this line works: a tiny, believable spot of toothpaste
-// cascades into rebuilding an entire outfit — and then, in the
-// punchline, an entire self-esteem. The laugh comes from the
-// escalation, and it stays believable: anyone can picture
-// noticing the toothpaste, changing the shirt, and the morning
-// unravelling from there.
+// What the program does, step by step:
+//   1. Holds the excuse as one constant string.
+//   2. Checks it against the competition gate (1–140 characters,
+//      one line, one sentence, not blank).
+//   3. Works out where to write it: the directory named by
+//      MAKEFUN_OUTPUT_DIR, falling back to /output, then ./out.
+//   4. Writes entry.txt there and prints what it did.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,33 +28,23 @@ const EXCUSE =
   "I was on time until I noticed toothpaste on my shirt and " +
   "had to rebuild my entire outfit and self-esteem.";
 
-// The grader's gate: /output/entry.txt must be UTF-8 text of
-// 1 to 140 characters, not only white space, a single line,
-// and exactly one sentence.
-function checkExcuse(text: string): void {
-  if (text.length < 1 || text.length > 140) {
-    throw new Error(`excuse must be 1-140 characters, got ${text.length}`);
-  }
-  if (text.trim().length === 0) {
-    throw new Error("excuse must not be only white space");
-  }
-  if (text.includes("\n")) {
-    throw new Error("excuse must be a single line");
-  }
-  const sentences = text.split(/[.!?]/).filter((part) => part.trim() !== "");
-  if (sentences.length !== 1) {
-    throw new Error("excuse must be exactly one sentence");
-  }
+function fail(message: string): never {
+  throw new Error(message);
 }
 
-// Resolve the output directory: the grader sets MAKEFUN_OUTPUT_DIR
-// (in its sandbox that directory is /output). Locally, fall back to
-// /output when it can be created, otherwise to ./out.
-function resolveOutputDir(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv !== undefined && fromEnv !== "") {
-    return fromEnv;
-  }
+function gate(text: string): void {
+  const length = text.length;
+  if (length < 1) fail("excuse is empty");
+  if (length > 140) fail(`excuse is ${length} characters, over the 140 limit`);
+  if (text.trim() === "") fail("excuse is only white space");
+  if (text.indexOf("\n") !== -1) fail("excuse must be one line, no newline");
+  const parts = text.split(/[.!?]+/).map((p) => p.trim()).filter((p) => p !== "");
+  if (parts.length !== 1) fail(`excuse must be one sentence, found ${parts.length}`);
+}
+
+function outDir(): string {
+  const envDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (envDir !== undefined && envDir.length > 0) return envDir;
   try {
     mkdirSync("/output", { recursive: true });
     return "/output";
@@ -60,32 +53,29 @@ function resolveOutputDir(): string {
   }
 }
 
-function writeEntry(dir: string): string {
+function save(dir: string): string {
   mkdirSync(dir, { recursive: true });
   const target = join(dir, "entry.txt");
   writeFileSync(target, EXCUSE, "utf8");
   return target;
 }
 
-function main(): void {
-  checkExcuse(EXCUSE);
-  const written: string[] = [];
-  const primaryDir = resolveOutputDir();
-  written.push(writeEntry(primaryDir));
-  // Belt and braces: the brief names /output/entry.txt explicitly,
-  // so also write there whenever the primary directory is elsewhere.
-  if (primaryDir !== "/output") {
+function run(): void {
+  gate(EXCUSE);
+  const dir = outDir();
+  const paths = [save(dir)];
+  if (dir !== "/output") {
     try {
-      written.push(writeEntry("/output"));
+      paths.push(save("/output"));
     } catch {
-      // /output may not be writable outside the grader sandbox;
-      // the primary directory already holds the entry.
+      // Outside the grader sandbox /output may be read-only.
+      // The entry is already saved in the primary directory.
     }
   }
-  for (const path of written) {
-    console.log(`wrote ${path} (${EXCUSE.length} characters)`);
+  for (const p of paths) {
+    console.log(`wrote ${p} (${EXCUSE.length} characters)`);
   }
   console.log(EXCUSE);
 }
 
-main();
+run();
